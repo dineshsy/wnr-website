@@ -76,7 +76,8 @@ export const getLayout = (W: number, H: number): Layout => {
     exW: r.exW * u,
     exTop: cy + r.exTopDY * u,
     exBot: cy + r.exBotDY * u,
-    nodeCount: Math.max(12, Math.round((r.nodes * W * H) / (r.w * r.h))),
+    // small screens get a denser floor so the network doesn't look like a few stray dots
+    nodeCount: Math.max(W < 600 ? 30 : 12, Math.round((r.nodes * W * H) / (r.w * r.h))),
     traceKx: r.kx,
     traceKy: r.ky,
   };

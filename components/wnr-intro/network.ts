@@ -24,8 +24,9 @@ export const buildNetwork = (L: Layout): { nodes: NetNode[]; edges: NetEdge[] } 
   const { W, H, u } = L;
   const rnd = mulberry32(20261202);
   const nodes: NetNode[] = [];
-  const minD2 = (62 * u) ** 2;
-  const rScale = Math.max(u, 0.5);
+  const small = W < 600;
+  const minD2 = ((small ? 40 : 62) * u) ** 2;
+  const rScale = small ? Math.max(u, 0.3) : Math.max(u, 0.5);
   const half = Math.hypot(W, H) / 2;
   let guard = 0;
   while (nodes.length < L.nodeCount && guard++ < 9000) {
@@ -54,7 +55,7 @@ export const buildNetwork = (L: Layout): { nodes: NetNode[]; edges: NetEdge[] } 
 
   const edges: NetEdge[] = [];
   const seen = new Set<string>();
-  const maxD = 300 * u;
+  const maxD = (small ? 420 : 300) * u;
   nodes.forEach((n, i) => {
     const near = nodes
       .map((m, j) => ({ j, d: Math.hypot(m.x - n.x, m.y - n.y) }))
