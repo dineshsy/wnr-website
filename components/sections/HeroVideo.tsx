@@ -1,10 +1,21 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+
+/* One film per aspect ratio. Chosen from the hero's own box (not the device), so
+   phones, tablets, desktops and resized windows each get the best-fitting cut. */
+const VIDEO_SRC = {
+  landscape: "/brand/WnR_video.mp4",
+  square: "/brand/WnR_brand_film_1x1.mp4",
+  portrait: "/brand/WnR_brand_film_9x16.mp4",
+} as const;
+
+const pickVideo = (w: number, h: number) =>
+  w >= h * 1.3 ? VIDEO_SRC.landscape : h >= w * 1.3 ? VIDEO_SRC.portrait : VIDEO_SRC.square;
 
 /*
  * VIDEO QUALITY NOTE (AC3):
- * The source file /public/brand/wnr-video.mp4 is 1.9 MB.
+ * Sources: /public/brand/WnR_video.mp4 (16:9), WnR_brand_film_1x1.mp4, WnR_brand_film_9x16.mp4.
  * This is the supplied source footage — visual fidelity cannot exceed the
  * original encoding. Browser-side optimisations applied below:
  *   - Removed redundant `src` attribute (use <source> only for correct MIME hint)
@@ -15,20 +26,34 @@ import { useEffect, useRef } from "react";
  */
 export function HeroVideo() {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  // null until mounted: SSR/first paint show the poster only, so no wrong-ratio video is downloaded
+  const [src, setSrc] = useState<string | null>(null);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const update = () => {
+      const { width, height } = el.getBoundingClientRect();
+      if (width > 0 && height > 0) setSrc(pickVideo(width, height));
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   useEffect(() => {
     const v = videoRef.current;
-    if (!v) return;
+    if (!v || !src) return;
 
     // Enforce muted + playsInline for iOS/Safari autoplay policy
     v.muted = true;
     v.defaultMuted = true;
     v.playsInline = true;
 
-    // Only call load() when the browser has not yet begun network fetching
-    if (v.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) {
-      v.load();
-    }
+    // New source (breakpoint change): reload so the browser picks it up
+    v.load();
 
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -59,10 +84,11 @@ export function HeroVideo() {
       mediaQuery.removeEventListener("change", handlePlayback);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
-  }, []);
+  }, [src]);
 
   return (
     <section
+      ref={sectionRef}
       className="relative flex min-h-[52vh] min-h-[52dvh] items-center overflow-hidden bg-canvas pt-20 sm:min-h-[88vh] sm:pt-24"
       aria-label="Hero video banner"
     >
@@ -82,7 +108,7 @@ export function HeroVideo() {
         aria-hidden="true"
         tabIndex={-1}
       >
-        <source src="/brand/wnr-video.mp4" type="video/mp4" />
+        {src && <source src={src} type="video/mp4" />}
       </video>
 
       {/* Subtle dark overlay for contrast and readability */}

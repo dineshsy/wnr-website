@@ -10,6 +10,19 @@ describe("HeroVideo", () => {
     window.HTMLMediaElement.prototype.play = vi.fn().mockImplementation(() => Promise.resolve());
     window.HTMLMediaElement.prototype.pause = vi.fn();
 
+    // jsdom has no ResizeObserver or layout: fake both so the hero measures 1920x1080
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe() {}
+        disconnect() {}
+        unobserve() {}
+      },
+    );
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
+      width: 1920, height: 1080, top: 0, left: 0, right: 1920, bottom: 1080, x: 0, y: 0, toJSON() {},
+    });
+
     // Mock matchMedia
     Object.defineProperty(window, "matchMedia", {
       writable: true,
@@ -51,7 +64,7 @@ describe("HeroVideo", () => {
 
     const source = container.querySelector("source");
     expect(source).toBeInTheDocument();
-    expect(source?.getAttribute("src")).toBe("/brand/wnr-video.mp4");
+    expect(source?.getAttribute("src")).toBe("/brand/WnR_video.mp4");
     expect(source?.getAttribute("type")).toBe("video/mp4");
   });
 
