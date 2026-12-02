@@ -94,13 +94,11 @@ export function HeroVideo() {
     >
       <h1 className="sr-only">WnRTech: Operational intelligence for modern business.</h1>
 
-      {/* The video starts below the fixed navbar (same offset as the section's top padding)
-          and is anchored to the top, so the logo at the top of the film is never hidden or cropped. */}
       {/* Video element — single <source> provides correct MIME type to the browser;
           fetchpriority=high ensures this LCP asset loads before below-fold resources */}
       <video
         ref={videoRef}
-        className="absolute inset-x-0 bottom-0 top-20 h-[calc(100%-5rem)] w-full object-cover object-top transform-gpu will-change-transform sm:top-24 sm:h-[calc(100%-6rem)]"
+        className="absolute inset-0 h-full w-full object-cover transform-gpu will-change-transform"
         poster="/brand/hero-loop-poster.webp"
         autoPlay
         muted
