@@ -1,4 +1,4 @@
-import { HeroVideo } from "@/components/sections/HeroVideo";
+import { HeroIntro } from "@/components/sections/HeroIntro";
 import { ThreeArmSection } from "@/components/home/ThreeArmSection";
 import { StatsSection } from "@/components/home/StatsSection";
 import { Products } from "@/components/sections/Products";
@@ -9,7 +9,7 @@ import { ContactSection } from "@/components/home/ContactSection";
 export default function HomePage() {
   return (
     <>
-      <HeroVideo />
+      <HeroIntro />
       <ThreeArmSection />
       <StatsSection />
       <Products />
