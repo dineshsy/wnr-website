@@ -2,7 +2,6 @@ import { Inter, Poppins } from "next/font/google";
 
 const inter = Inter({
   subsets: ["latin"],
-  weight: ["600", "700", "800", "900"],
   variable: "--font-wnr-inter",
   display: "swap",
 });
